@@ -41,9 +41,10 @@ ALIGNER_STRIDE = 320          # samples at 16 kHz: 20 ms
 ALIGNER_CENTER = 200          # a frame's centre: 12.5 ms after its start
 ALIGNMENT_VERSION = 2
 PAUSING = (",", ".", "?", "!", ";", ":", "—", "…")
-# Every inventory phone is a label of the recogniser (checked when it loads);
-# only the unknown-phone token needs a stand-in.
-ALIGNER_LABEL_FALLBACK = {UNK: "<unk>"}
+# Every inventory phone is a label of the recogniser (checked when it loads),
+# except the unknown-phone token and French ɥ ("huit"): the recogniser has no
+# glide label, so ɥ is aligned as its vowel y.
+ALIGNER_LABEL_FALLBACK = {UNK: "<unk>", "ɥ": "y"}
 
 
 @dataclass(frozen=True)

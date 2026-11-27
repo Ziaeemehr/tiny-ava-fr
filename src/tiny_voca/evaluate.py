@@ -41,10 +41,24 @@ NOVEL_SENTENCES = (
     "Could you send me the report by Friday afternoon, please?",
     "She sells seashells by the seashore, and the shells she sells are surely seashells.",
 )
+if os.environ.get("TINY_VOCA_LANG") == "fr":
+    NOVEL_SENTENCES = (
+        "Le petit chat dort tranquillement au soleil près de la fenêtre.",
+        "N'oublie pas d'appeler ta grand-mère avant le week-end.",
+        "Combien de personnes viendront à la conférence en septembre ?",
+        "Je n'arrive pas à croire qu'il est déjà neuf heures et demie !",
+        "Ce modèle de synthèse vocale est petit et entraîné à partir de zéro.",
+        "Après l'orage, l'air de la montagne était frais, clair et étonnamment doux.",
+        "Pourrais-tu m'envoyer le rapport vendredi après-midi, s'il te plaît ?",
+        "Les chaussettes de l'archiduchesse sont-elles sèches ou archi-sèches ?",
+    )
 SEMITONES = 12 / np.log(2)
 
 
 def normalizer():
+    if os.environ.get("TINY_VOCA_LANG") == "fr":
+        from transformers.models.whisper.english_normalizer import BasicTextNormalizer
+        return BasicTextNormalizer(remove_diacritics=True)
     try:
         from transformers.models.whisper.english_normalizer import EnglishTextNormalizer
         return EnglishTextNormalizer({})

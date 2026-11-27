@@ -30,6 +30,7 @@ class FrontEndTests(unittest.TestCase):
         self.assertEqual(words[0], [("h", 0), ("ə", 0), ("l", 0), ("oʊ", 1)])
         self.assertEqual(words[2], [("ð", 0), ("ɛ", 2), ("m", 0)])
         self.assertEqual(words[3], [("æ", 0), ("z", 0)])               # empty units are dropped
+        self.assertEqual(parse_espeak("l_ə- ʃ_j_ˈɛ̃\n")[0], [("l", 0), ("ə", 0)])  # French clitic marker "-" is dropped
         result = tokenize([(True, '"'), (False, words[:2]), (True, ","), (True, ","), (False, words[2:]), (True, "?")])
         self.assertEqual(result.symbols, (BOS, '"', "h", "ə", "l", "oʊ", SP, "w", "ɜː", "l", "d", ",", "ð", "ɛ", "m", SP, "æ", "z", "?", EOS))
         self.assertEqual(result.stress, (0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0))

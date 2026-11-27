@@ -216,7 +216,8 @@ def parse_espeak(output):
                 if mark in unit:
                     stress = stress or level
                     unit = unit.replace(mark, "")
-            unit = "".join(c for c in unit if unicodedata.category(c) != "Cf" and c not in "()")
+            # "-" marks an unstressed clitic in French eSpeak output ("lə-"); it is not a phone.
+            unit = "".join(c for c in unit if unicodedata.category(c) != "Cf" and c not in "()-")
             if unit:
                 units.append((unit, stress))
         if units:
