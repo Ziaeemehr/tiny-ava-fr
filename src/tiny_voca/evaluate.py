@@ -16,6 +16,7 @@ durations, pitch, voicing and energy), then
 Numbers here support a listening test; they do not replace one.
 """
 
+import os
 import argparse
 import hashlib
 import json
@@ -90,7 +91,7 @@ def main():
     parser.add_argument("--per-voice", type=int, default=4)
     parser.add_argument("--novel", type=int, default=len(NOVEL_SENTENCES))
     parser.add_argument("--device", default="cuda")
-    parser.add_argument("--asr-model", default="small.en")
+    parser.add_argument("--asr-model", default=("small" if os.environ.get("TINY_VOCA_LANG") == "fr" else "small.en"))
     parser.add_argument("--no-asr", action="store_true")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--speed", type=float, default=1.0)
@@ -177,7 +178,7 @@ def main():
             audio, rate = sf.read(path, dtype="float32")
             factor = int(np.gcd(rate, 16000))      # the ASR model expects 16 kHz samples
             audio = resample_poly(audio, 16000 // factor, rate // factor).astype(np.float32)
-            segments, _ = asr.transcribe(audio, language="en", beam_size=5, condition_on_previous_text=False, temperature=0.0)
+            segments, _ = asr.transcribe(audio, language=os.environ.get("TINY_VOCA_LANG", "en"), beam_size=5, condition_on_previous_text=False, temperature=0.0)
             return " ".join(segment.text.strip() for segment in segments).strip()
         for record in samples:
             truth = normalize(record["text"])

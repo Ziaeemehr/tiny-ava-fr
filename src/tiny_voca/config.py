@@ -1,3 +1,4 @@
+import os
 from dataclasses import asdict, dataclass
 import hashlib
 import json
@@ -21,7 +22,7 @@ class Config:
     f0_max: float = 600.0
     speakers: tuple[str, ...] = ("F2", "M2")
     # Phoneme tokens from tiny_voca.text.SYMBOLS (front-end version 3).
-    vocab_size: int = 76
+    vocab_size: int = 90 if os.environ.get("TINY_VOCA_LANG", "en") == "fr" else 76
     # Text encoder and frame-level transformer.
     channels: int = 192
     heads: int = 4

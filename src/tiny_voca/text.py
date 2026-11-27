@@ -39,7 +39,10 @@ import subprocess
 import unicodedata
 
 FRONTEND_VERSION = 3
-ESPEAK_VOICE = "en-us"
+LANGUAGE = os.environ.get("TINY_VOCA_LANG", "en")
+if LANGUAGE not in ("en", "fr"):
+    raise ValueError(f"TINY_VOCA_LANG must be en or fr, not {LANGUAGE!r}")
+ESPEAK_VOICE = {"en": "en-us", "fr": "fr-fr"}[LANGUAGE]
 SEPARATOR = "_"
 FRONTENDS = ("espeak", "own")
 FRONTEND_VARIABLE = "TINY_VOCA_FRONTEND"
@@ -55,14 +58,16 @@ CONSONANTS = ("p", "b", "t", "d", "k", "ɡ", "f", "v", "θ", "ð", "s", "z", "ʃ
 VOWELS = ("ə", "ɐ", "ɚ", "ᵻ", "ɪ", "i", "iː", "ɛ", "æ", "ʌ", "ɑː", "ɔ", "ɔː", "ʊ", "uː", "ɜː",
           "eɪ", "aɪ", "ɔɪ", "oʊ", "aʊ", "iə", "oː",
           "ɑːɹ", "ɔːɹ", "oːɹ", "ɪɹ", "ɛɹ", "ʊɹ", "aɪɚ", "aɪə", "əl", "n̩")
-PHONES = CONSONANTS + VOWELS
+# French phones are appended after the English ones so English ids stay stable.
+FRENCH_PHONES = ("ʁ", "ɲ", "ɥ", "a", "e", "o", "u", "y", "ø", "œ", "ɑ̃", "ɔ̃", "ɛ̃", "œ̃")
+PHONES = CONSONANTS + VOWELS + (FRENCH_PHONES if LANGUAGE == "fr" else ())
 # Append-only: changing the order or removing a symbol invalidates checkpoints.
 SYMBOLS = SPECIALS + PUNCTUATION + PHONES
 SYMBOL_TO_ID = {symbol: index for index, symbol in enumerate(SYMBOLS)}
 PHONE_SET = frozenset(PHONES)
 PHONE_IDS = frozenset(SYMBOL_TO_ID[p] for p in PHONES) | {SYMBOL_TO_ID[UNK]}
 VOICELESS = frozenset(("p", "t", "k", "f", "θ", "s", "ʃ", "h", "tʃ", "ʔ"))
-VOWEL_SET = frozenset(VOWELS)
+VOWEL_SET = frozenset(VOWELS) | (frozenset(FRENCH_PHONES[3:]) if LANGUAGE == "fr" else frozenset())
 STRESS_MARKS = {"ˈ": 1, "ˌ": 2}
 
 # eSpeak phonemes outside the inventory (foreign words, rare allophones) map to
